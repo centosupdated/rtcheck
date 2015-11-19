@@ -1,11 +1,14 @@
 Name: rtcheck
 Version: 0.7.7
-Release: 3%{?dist}
+Release: 6%{?dist}
 License: GPL
 Summary: Test the running system for real-time capabilities
 Group: Development/Tools
 Source0: rtcheck-0.7.7.tar.bz2
+
+Patch1: Add-a-systemd-service-file-to-replace-rtcheck.init.patch
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
+BuildRequires: systemd
 
 %description
 The rtcheck program is an application that tests the running system for
@@ -18,35 +21,39 @@ correctly.
 %prep
 rm -rf rtcheck
 %setup -qn rtcheck
+%patch1 -p1
 
 %build
 make %{?_smp_mflags}
 
 %install
 rm -Rf %{buildroot}
-
 install -D --strip rtcheck %{buildroot}/%{_bindir}/rtcheck
-install -D rtcheck.init %{buildroot}/%{_sysconfdir}/rc.d/init.d/rtcheck
-
-%post
-/sbin/chkconfig --add rtcheck
-
-%preun
-if [ $1 = 0 ]; then
-	/sbin/chkconfig --del rtcheck
-fi
+install -p -m 644 -D rtcheck.service %{buildroot}/%{_unitdir}/rtcheck.service
 
 %clean
 rm -rf %{buildroot}
 
 %files
 %defattr(0644,root,root,0755)
+%{_unitdir}/rtcheck.service
 %doc README
 %defattr(0755,root,root,0755)
 %{_bindir}/rtcheck
-%config %{_sysconfdir}/rc.d/init.d/rtcheck
 
 %changelog
+* Fri Aug 14 2015 John Kacur <jkacur@redhat.com> - 0.7.7-6%{dist}
+- Fix permissions of rtcheck.service to 644
+Resolves:rhbz#1253587
+
+* Mon Jul 06 2015 John Kacur <jkacur@redhat.com> - 0.7.7-5%{dist}
+- Add-a-systemd-service-file-to-replace-rtcheck.init
+Resolves:rhbz#1162772
+
+* Tue Apr 28 2015 John Kacur <jkacur@redhat.com> - 0.7.7-4%{dist}
+- Require redhat-lsb-core
+Resolves: rhbz#1169736
+
 * Mon Nov 10 2014 John Kacur <jkacur@redhat.com> - 0.7.7-3%{dist}
 - Rebuild for rhel-7.1
 Resolves: rhbz#1151570

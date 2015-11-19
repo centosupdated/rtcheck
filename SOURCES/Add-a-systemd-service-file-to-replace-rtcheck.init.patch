@@ -1,0 +1,43 @@
+From b04adda6dc18120e0c382684bb368082a0b348bd Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Mon, 6 Jul 2015 16:26:22 +0200
+Subject: [PATCH] Add a systemd service file to replace rtcheck.init
+
+This replaces the functionality in the rtcheck.init file with a
+systemd service file.s
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rtcheck.service | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+ create mode 100644 rtcheck.service
+
+diff --git a/rtcheck.service b/rtcheck.service
+new file mode 100644
+index 000000000000..6eae45d9eaf9
+--- /dev/null
++++ b/rtcheck.service
+@@ -0,0 +1,20 @@
++[Unit]
++Description=Test if a system is Real Time capable
++
++[Service]
++Type=oneshot
++
++# Put Process in root cgroup of cpu so it can get a full RT-budget
++ControlGroup=cpu:/
++
++# Just like in the older rtcheck.init, because this is for global tests
++# A Return of 0 or 1 is acceptable
++# 0 => all tests passed
++# 1 => memlock (per-user-test) failed
++SuccessExitStatus=1
++
++ExecStart=/usr/bin/rtcheck -v
++RemainAfterExit=yes
++
++[Install]
++WantedBy=multi-user.target
+-- 
+1.8.3.1
+
